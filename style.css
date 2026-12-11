@@ -1,0 +1,219 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 30px 15px;
+    font-family: Arial, sans-serif;
+    background: #222;
+    color: white;
+    text-align: center;
+}
+
+.container {
+    width: 100%;
+}
+
+h1 {
+    margin-bottom: 25px;
+}
+
+.painel {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+#embaralhar {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #1976d2;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+#embaralhar:hover {
+    background: #0d47a1;
+    transform: scale(1.05);
+}
+
+#embaralhar:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+#tabuleiro {
+    --carta: 100px;
+
+    display: grid;
+    grid-template-columns: repeat(4, var(--carta));
+    gap: 10px;
+    justify-content: center;
+    perspective: 1000px;
+}
+
+/* Espaço externo: controla a movimentação */
+
+.carta-slot {
+    width: var(--carta);
+    height: var(--carta);
+    position: relative;
+    z-index: 1;
+}
+
+/* Camada interna: controla o flip */
+
+.carta-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.55s ease;
+    cursor: pointer;
+}
+
+.carta-inner.aberta {
+    transform: rotateY(180deg);
+}
+
+.carta-slot.encontrada .carta-inner {
+    cursor: default;
+}
+
+.face {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+    font-size: 40px;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.verso {
+    background: #444;
+    border: 2px solid #777;
+}
+
+.frente {
+    background: white;
+    color: black;
+    border: 2px solid #ddd;
+    transform: rotateY(180deg);
+}
+
+.carta-slot.encontrada .frente {
+    background: #4caf50;
+    border-color: #81c784;
+}
+
+/* Monte central temporário */
+
+.monte {
+    position: fixed;
+    width: 100px;
+    height: 100px;
+    z-index: 20000;
+    pointer-events: none;
+    perspective: 1000px;
+}
+
+.monte-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+.monte-face {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 10px;
+    background: #174b91;
+    border: 3px solid #64a5ed;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    box-shadow: 0 5px 12px #0008;
+}
+
+.monte-face::after {
+    content: "✦";
+    font-size: 36px;
+    color: #b8d8ff;
+}
+
+.monte-lado2 {
+    transform: rotateY(180deg);
+}
+
+/* Distribuição do baralho */
+
+.monte.animar {
+    animation: virarMonte 0.75s ease-in-out forwards;
+}
+
+@keyframes virarMonte {
+    from {
+        transform: rotateY(0deg) scale(1);
+    }
+
+    to {
+        transform: rotateY(180deg) scale(1.08);
+    }
+}
+
+/* Mensagem */
+
+#mensagem {
+    margin-top: 25px;
+    font-size: 16px;
+}
+
+/* Celulares */
+
+@media (max-width: 450px) {
+    #tabuleiro {
+        --carta: 75px;
+        gap: 8px;
+    }
+
+    .face {
+        font-size: 30px;
+    }
+
+    .monte {
+        width: 75px;
+        height: 75px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carta-inner {
+        transition-duration: 0.01ms;
+    }
+
+    .monte.animar {
+        animation-duration: 0.01ms;
+    }
+}
